@@ -16,22 +16,6 @@ export function withQuery(baseUrl: string, params: any): string {
     return url.toString();
 }
 
-export function addQueryParams(path: string, params: Record<string, any>): string {
-    // Parse the existing URL
-    const [basePath, existingQuery] = path.split('?');
-    const searchParams = new URLSearchParams(existingQuery);
-
-    // Add new parameters
-    Object.entries(params)
-        .filter(k => params[k[0]] !== undefined)
-        .forEach(([key, value]) => searchParams.set(key, value));
-
-    // Reconstruct the URL
-    const newQuery = searchParams.toString();
-    return newQuery ? `${basePath}?${newQuery}` : basePath;
-}
-
-
 function apiVersionFor(resourceType: string): string {
     const service = resourceType.split("/")[0];
     // v1 is deprecated. The current get/update contract is v2.

@@ -21,7 +21,6 @@ import { basename } from 'path';
 import { createReadStream } from 'fs';
 import { DEFAULT_ACCESSPROFILES_QUERY_PARAMS } from "../models/AccessProfiles.js";
 import { DEFAULT_ROLES_QUERY_PARAMS } from "../models/Roles.js";
-import { addQueryParams } from "../utils/UriUtils.js";
 import { onErrorResponse, onRequest, onResponse } from "./AxiosHandlers.js";
 import { EmailTestMode } from "../models/EmailTestMode.js";
 import { DEFAULT_PAGINATED_PARAMS, PaginatedSearch, PaginatedSearchRequest } from "../models/SearchQuery.js";
@@ -104,7 +103,6 @@ export const TOTAL_COUNT_HEADER = "x-total-count";
 // Content types
 const CONTENT_TYPE_JSON = "application/json";
 const CONTENT_TYPE_FORM_URLENCODED = "application/x-www-form-urlencoded";
-const CONTENT_TYPE_FORM_DATA = "multipart/form-data";
 const CONTENT_TYPE_FORM_JSON_PATCH = "application/json-patch+json";
 
 const DEFAULT_PAGINATION = 250;
@@ -1551,8 +1549,7 @@ export class ISCClient {
 	}
 
 	/**
-	 *
-	 * cf. https://developer.sailpoint.com/idn/api/beta/sp-config-import
+	 * cf. https://developer.sailpoint.com/docs/api/import-sp-config-v-1
 	 * @returns jobId
 	 */
 	public async startImportJob(
@@ -1560,38 +1557,17 @@ export class ISCClient {
 		options: ImportOptions = {}
 	): Promise<string> {
 		console.log("> startImportJob", options);
-		/*
+
 		const apiConfig = await this.getApiConfiguration();
 		const api = new SPConfigApi(apiConfig, undefined, this.getAxiosWithInterceptors());
-		// const readable = Readable.from([data]);
-		// const file = await blob(readable);
-		// const buffer = Buffer.from(data);
-		const formData = new FormData();
-		let fileData = Buffer.from(data);
-		formData.append("data", fileData, "import.json");
-		const response = await api.importSpConfigV1(formData);
-		const jobId = response.data.jobId;
-		console.log("< startImportJob. jobId =", jobId);
-		return jobId;
-		*/
 
-		const endpoint = "beta/sp-config/import";
+		const file = new File([data], "import.json", { type: "application/json" });
+		const hasOptions = Object.keys(options).length !== 0;
 
-		console.log("startImportJob: endpoint = " + endpoint);
-
-		const httpClient = await this.getAxios(CONTENT_TYPE_FORM_URLENCODED);
-		const formData = new FormData();
-		let fileData = Buffer.from(data);
-		formData.append("data", fileData, "import.json");
-		if (Object.keys(options).length !== 0 || options.constructor !== Object) {
-			formData.append("options", JSON.stringify(options));
-		}
-		console.log("startImportJob: requesting");
-
-		const response = await httpClient.post(
-			endpoint,
-			formData
-		);
+		const response = await api.importSpConfigV1({
+			data: file,
+			_options: hasOptions ? options : undefined
+		});
 
 		const jobId = response.data.jobId;
 		console.log("< startImportJob. jobId =", jobId);
