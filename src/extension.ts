@@ -202,7 +202,19 @@ export function activate(context: vscode.ExtensionContext) {
 
 	context.subscriptions.push(
 		vscode.commands.registerCommand(commands.REFRESH_FORCED, iscTreeDataProvider.forceRefresh, iscTreeDataProvider),
-		vscode.commands.registerCommand(commands.REFRESH, iscTreeDataProvider.refresh, iscTreeDataProvider))
+		vscode.commands.registerCommand(commands.REFRESH, iscTreeDataProvider.refresh, iscTreeDataProvider),
+		vscode.commands.registerCommand(commands.REVEAL_TREE_ITEM, iscTreeDataProvider.revealNode, iscTreeDataProvider),
+		vscode.window.onDidChangeActiveTextEditor((editor) => {
+			if (iscTreeView.visible) {
+				iscTreeDataProvider.revealNode(editor?.document.uri);
+			}
+		}),
+		iscTreeView.onDidChangeVisibility((event) => {
+			if (event.visible) {
+				iscTreeDataProvider.revealNode(vscode.window.activeTextEditor?.document.uri);
+			}
+		})
+	);
 
 	const transformEvaluator = new TransformEvaluator(tenantService);
 	const treeManager = new TreeManager(tenantService, transformEvaluator);

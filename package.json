@@ -895,6 +895,10 @@
       {
         "command": "vscode-sailpoint-identitynow.mcp.copy-url",
         "title": "ISC: Copy MCP server URL"
+      },
+      {
+        "command": "vscode-sailpoint-identitynow.reveal",
+        "title": "ISC: Reveal Object"
       }
     ],
     "menus": {
@@ -1498,6 +1502,10 @@
         {
           "command": "vscode-sailpoint-identitynow.service-desk-integrations.edit.status-check-configuration",
           "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-identitynow.reveal",
+          "when": "false"
         }
       ],
       "view/title": [
@@ -2231,6 +2239,13 @@
           "command": "vscode-sailpoint-identitynow.notification-template.send-test",
           "when": "resourceScheme == idn && resourcePath =~ /notification-template/",
           "group": "navigation"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "vscode-sailpoint-identitynow.reveal",
+          "when": "resourceScheme == idn",
+          "group": "2_files@200"
         }
       ],
       "editor/context": [
