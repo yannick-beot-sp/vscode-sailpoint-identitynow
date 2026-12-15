@@ -653,6 +653,8 @@ The extension supports the following settings:
   - Default value: `%x/exportedObjects/cloud-rule-scripts/%t-%S-%y%M%d-%h%m%s.bsh`
 - `vscode-sailpoint-identitynow.treeView.pagination`: Define the number of roles and access profiles that are displayed in the tree view
   - Default value: 100
+- `vscode-sailpoint-identitynow.treeView.revealOnEditorChange`: Automatically reveal the corresponding object in the ISC tree view each time the active editor changes.
+  - Default value: `true`
 - `vscode-sailpoint-identitynow.report.campaigns.filename`: Define the pattern for the folder to export access profiles.
   - Default value: `%x/reports/%T-Campaign-%S-%y%M%d-%h%m%s.csv`
 - `vscode-sailpoint-identitynow.mCP.enabled`: Enable the MCP server for ISC.

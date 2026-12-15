@@ -1,5 +1,5 @@
-import { EventEmitter, ExtensionContext, TreeDataProvider, TreeItem, Event, TreeItemCollapsibleState, TreeDragAndDropController, DataTransfer, DataTransferItem, CancellationToken, TreeView, commands as vscodeCommands, ProviderResult } from 'vscode';
-import { BaseTreeItem, FolderTreeItem, IdentitiesTreeItem, TenantFolderTreeItem, TenantTreeItem } from '../models/ISCTreeItem.js';
+import { EventEmitter, ExtensionContext, TreeDataProvider, TreeItem, Event, TreeItemCollapsibleState, TreeDragAndDropController, DataTransfer, DataTransferItem, CancellationToken, TreeView, commands as vscodeCommands, ProviderResult, Uri } from 'vscode';
+import { BaseTreeItem, FolderTreeItem, IdentitiesTreeItem, ISCResourceTreeItem, TenantFolderTreeItem, TenantTreeItem } from '../models/ISCTreeItem.js';
 import { TenantService } from '../services/TenantService.js';
 import { convertToBaseTreeItem, getCachedTenantTreeItem, getOrCreateFolderTreeItem, resolveIdentitiesTreeItem } from './utils.js';
 import * as commands from '../commands/constants.js';
@@ -21,6 +21,7 @@ export class ISCTreeDataProvider implements TreeDataProvider<BaseTreeItem>, Tree
      * because those instances are reused when they move between folders.
      */
     private readonly childParents = new WeakMap<BaseTreeItem, BaseTreeItem>();
+    private readonly itemsMap = new Map<string, BaseTreeItem>;
 
     constructor(private readonly context: ExtensionContext,
         private readonly tenantService: TenantService) {
@@ -106,6 +107,18 @@ export class ISCTreeDataProvider implements TreeDataProvider<BaseTreeItem>, Tree
                     await delay(250);
                 }
             }
+        }
+    }
+
+    async revealNode(uri: Uri | undefined): Promise<void> {
+        if (!(this.treeView && uri)) {
+            return;
+        }
+
+        const node = this.itemsMap.get(uri.toString());
+        if (node) {
+            await vscodeCommands.executeCommand(commands.OPEN_RESOURCE, node);
+            await this.treeView.reveal(node, { expand: false, select: true, focus: false });
         }
     }
 
@@ -214,6 +227,11 @@ export class ISCTreeDataProvider implements TreeDataProvider<BaseTreeItem>, Tree
             for (const child of results) {
                 if (!(child instanceof TenantTreeItem || child instanceof TenantFolderTreeItem)) {
                     this.childParents.set(child, item);
+                    if (child instanceof ISCResourceTreeItem) {
+                        const childItemUri = child.uri;
+                        console.debug(`child item uri is: ${childItemUri?.toString()}`);
+                        this.itemsMap.set(childItemUri.toString(), child);
+                    }
                 }
             }
         }

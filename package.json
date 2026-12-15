@@ -895,6 +895,10 @@
       {
         "command": "vscode-sailpoint-identitynow.mcp.copy-url",
         "title": "ISC: Copy MCP server URL"
+      },
+      {
+        "command": "vscode-sailpoint-identitynow.reveal",
+        "title": "ISC: Reveal Object"
       }
     ],
     "menus": {
@@ -1498,6 +1502,10 @@
         {
           "command": "vscode-sailpoint-identitynow.service-desk-integrations.edit.status-check-configuration",
           "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-identitynow.reveal",
+          "when": "false"
         }
       ],
       "view/title": [
@@ -2233,6 +2241,13 @@
           "group": "navigation"
         }
       ],
+      "editor/title/context": [
+        {
+          "command": "vscode-sailpoint-identitynow.reveal",
+          "when": "resourceScheme == idn",
+          "group": "2_files@200"
+        }
+      ],
       "editor/context": [
         {
           "command": "vscode-sailpoint-identitynow.notification-template.preview-body",
@@ -2450,6 +2465,11 @@
         "vscode-sailpoint-identitynow.treeView.pagination": {
           "type": "number",
           "default": 100
+        },
+        "vscode-sailpoint-identitynow.treeView.revealOnEditorChange": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically reveal the corresponding object in the ISC tree view each time the active editor changes."
         },
         "vscode-sailpoint-identitynow.report.campaigns.filename": {
           "type": "string",
