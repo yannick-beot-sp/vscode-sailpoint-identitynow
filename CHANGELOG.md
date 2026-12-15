@@ -10,6 +10,7 @@ This changelog is following the recommended format by [keepachangelog](https://k
 
 ### Added
 
+- Reveal object when changing editor by [@csbg1507](https://github.com/csbg1507) (cf. [#181](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/181))
 - New setting `vscode-sailpoint-identitynow.treeView.revealOnEditorChange` (default: `true`) to enable or disable revealing the object in the tree view each time the active editor changes
 
 ### Changed
@@ -103,10 +104,10 @@ This changelog is following the recommended format by [keepachangelog](https://k
 
 ### Added
 
-- Add identity panel to view roles, access profiles, and entitlements for an identity by [@ henrique-quintino-sp](https://github.com/henrique-quintino-sp) (cf. [#168](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/168))
+- Add identity panel to view roles, access profiles, and entitlements for an identity by [@henrique-quintino-sp](https://github.com/henrique-quintino-sp) (cf. [#168](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/168))
 
 - Allow to request or revoke access from the identity panel and add access request status panel with live reload to monitor the request [@ henrique-quintino-sp](https://github.com/henrique-quintino-sp) (cf. [#168](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/168))
-- Add identity events panel to browse audit events [@ henrique-quintino-sp](https://github.com/henrique-quintino-sp) (cf. [#168](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/168))
+- Add identity events panel to browse audit events [@henrique-quintino-sp](https://github.com/henrique-quintino-sp) (cf. [#168](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/168))
 - Add account commands: enable, disable, unlock, aggregate one, and remove (with guards for authoritative and system accounts) [@ henrique-quintino-sp](https://github.com/henrique-quintino-sp) (cf. [#168](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/168))
 - Notification Templates: browse and edit the notification templates of a tenant in the tree view, with preview and example values. Contribution of [@j-asper-a](https://github.com/j-asper-a) (cf. [#170](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/170))
 - Send a test e-mail for an e-mail notification template.
@@ -114,7 +115,7 @@ This changelog is following the recommended format by [keepachangelog](https://k
 ### Changed
 
 - Notification templates list default and customized templates together. The folder can be refreshed, and the list can be filtered locally by text or by medium (Email, Slack, Teams). The medium is shown in the item description; the label is the template name.
-- Reveal and expand the matching identity node in the tree after an identity search [@ henrique-quintino-sp](https://github.com/henrique-quintino-sp) (cf. [#168](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/168))
+- Reveal and expand the matching identity node in the tree after an identity search [@henrique-quintino-sp](https://github.com/henrique-quintino-sp) (cf. [#168](https://github.com/yannick-beot-sp/vscode-sailpoint-identitynow/pull/168))
 - Use ESM instead of CommonJS
 - Use sailpoint-api-client SDK 2.x
 
