@@ -10,6 +10,8 @@ This changelog is following the recommended format by [keepachangelog](https://k
 
 ### Added
 
+- New setting `vscode-sailpoint-identitynow.treeView.revealOnEditorChange` (default: `true`) to enable or disable revealing the object in the tree view each time the active editor changes
+
 ### Changed
 
 ### Fixed

@@ -37,6 +37,7 @@ import { ImportConfigTreeViewCommand } from './commands/spconfig-import/ImportCo
 import { viewWorkflowExecutionHistory } from './commands/workflow/viewWorkflowExecutionHistory.js';
 import { UpdateWorkflowStatusCommand } from './commands/workflow/updateWorkflowStatusCommand.js';
 import { URL_PREFIX } from './constants.js';
+import { SECTION_CONF, TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF } from './configurationConstants.js';
 import { FileHandler } from './files/FileHandler.js';
 import { ISCResourceProvider } from './files/ISCResourceProvider.js';
 import { LoadMoreNode } from './models/ISCTreeItem.js';
@@ -203,9 +204,18 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(
 		vscode.commands.registerCommand(commands.REFRESH_FORCED, iscTreeDataProvider.forceRefresh, iscTreeDataProvider),
 		vscode.commands.registerCommand(commands.REFRESH, iscTreeDataProvider.refresh, iscTreeDataProvider),
-		vscode.commands.registerCommand(commands.REVEAL_TREE_ITEM, iscTreeDataProvider.revealNode, iscTreeDataProvider),
+		vscode.commands.registerCommand(commands.REVEAL_TREE_ITEM, async (uri?: vscode.Uri) => {
+			// Explicit request: make sure the view is visible, otherwise reveal is a no-op
+			if (!iscTreeView.visible) {
+				await vscode.commands.executeCommand(`${commands.TREE_VIEW}.focus`);
+			}
+			await iscTreeDataProvider.revealNode(uri ?? vscode.window.activeTextEditor?.document.uri);
+		}),
 		vscode.window.onDidChangeActiveTextEditor((editor) => {
-			if (iscTreeView.visible) {
+			const revealOnEditorChange = vscode.workspace
+				.getConfiguration(SECTION_CONF)
+				.get<boolean>(TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF, true);
+			if (revealOnEditorChange && iscTreeView.visible) {
 				iscTreeDataProvider.revealNode(editor?.document.uri);
 			}
 		}),

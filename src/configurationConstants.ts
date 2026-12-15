@@ -31,3 +31,5 @@ export const MCP_PORT_CONF = "mCP.port";
 
 export const NOTIFICATION_TEMPLATE_FORMAT_BODY_ON_OPEN_CONF = "notificationTemplates.formatBodyOnOpen";
 export const NOTIFICATION_TEMPLATE_PREVIEW_BODY_ON_OPEN_CONF = "notificationTemplates.previewBodyOnOpen";
+
+export const TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF = "treeView.revealOnEditorChange";
