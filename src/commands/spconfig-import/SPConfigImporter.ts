@@ -5,6 +5,11 @@ import { ImportOptions } from 'sailpoint-api-client/dist/sp_config/api.js';
 import { ImportJobResults } from '../../models/JobStatus.js';
 import { waitForImportJob } from './utils.js';
 
+export interface ImportOutcome {
+    success: boolean;
+    errors: string[];
+}
+
 /**
  * Base class for all importer
  */
@@ -25,7 +30,8 @@ export class SPConfigImporter {
     /**
      * Create the import job and follow-up the result
      */
-    public async importConfig(): Promise<void> {
+    public async importConfig(options: { silentErrors?: boolean } = {}): Promise<ImportOutcome> {
+        const outcome: ImportOutcome = { success: false, errors: [] };
         await vscode.window.withProgress({
             location: vscode.ProgressLocation.Notification,
             title: `Importing configuration to ${this.tenantDisplayName}...`,
@@ -56,22 +62,28 @@ export class SPConfigImporter {
                 message += errors.join(". ");
                 message += ". ";
                 message += this.formatImportedObjects(importJobresult);
-                vscode.window.showErrorMessage(message);
+                outcome.errors = errors;
+                if (!options.silentErrors) { vscode.window.showErrorMessage(message); }
             } else if (importJobresult.status === "FAILED") {
                 // If error but not details in the job result, takes the initial message
                 // cf. https://github.com/sailpoint-oss/developer.sailpoint.com/issues/785
                 // @ts-ignore
-                vscode.window.showErrorMessage(importJobresult.message);
+                const failMessage: string = importJobresult.message;
+                outcome.errors = [failMessage];
+                if (!options.silentErrors) { vscode.window.showErrorMessage(failMessage); }
             } else {
                 // It is a success
+                outcome.success = true;
                 const message = this.formatImportedObjects(importJobresult);
                 // At this moment it is not possible to have a multi-line notification
                 vscode.window.showInformationMessage(
                     `Successfully imported configuration to ${this.tenantDisplayName}. ${message}`);
             }
         }, (error) => {
-            vscode.window.showErrorMessage(`Could not import config: ${error.message}`);
+            outcome.errors = [error.message];
+            if (!options.silentErrors) { vscode.window.showErrorMessage(`Could not import config: ${error.message}`); }
         });
+        return outcome;
     }
 
 

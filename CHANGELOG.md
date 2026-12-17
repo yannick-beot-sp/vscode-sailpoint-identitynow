@@ -17,6 +17,8 @@ This changelog is following the recommended format by [keepachangelog](https://k
 
 ### Fixed
 
+- make "Clone Source" more robust
+
 ### Removed
 
 ## [1.3.35] - 2026-11-20

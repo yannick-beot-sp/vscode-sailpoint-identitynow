@@ -157,7 +157,7 @@ export class ISCClient {
 		return response.data[0] as T;
 	}
 
-	private ensureOneElement<T>(input: T[], type: string, value: string): T {
+	private ensureOneElement<T>(input: T[] | undefined, type: string, value: string): T {
 
 		if (input === undefined || input === null || input.length !== 1) {
 			const nb = input?.length ?? 0
@@ -304,6 +304,18 @@ export class ISCClient {
 		return result.data;
 	}
 
+	public async sourceExistsByName(name: string): Promise<boolean> {
+		console.log("> sourceExistsByName", name);
+		const apiConfig = await this.getApiConfiguration();
+		const api = new SourcesApi(apiConfig, undefined, this.getAxiosWithInterceptors());
+		const escaped = name.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+		const result = await api.listSourcesV1({
+			filters: `name eq "${escaped}"`,
+			limit: 1
+		});
+		return (result.data?.length ?? 0) > 0;
+	}
+
 	public async getSourceByName(name: string): Promise<Source> {
 		console.log("> getSourceByName", name);
 		const apiConfig = await this.getApiConfiguration();
@@ -316,7 +328,8 @@ export class ISCClient {
 		if (result === undefined || (result instanceof Array && result.length !== 1)) {
 			throw new Error(`Could not find source ${name}`);
 		}
-		return result.data[0];
+		const source = this.ensureOneElement(result.data, "source", name);
+		return source
 	}
 
 	public async createProvisioningPolicy(sourceId: string,

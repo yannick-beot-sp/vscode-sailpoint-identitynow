@@ -9,7 +9,6 @@ import { runWizard } from '../../wizard/wizard.js';
 import { Validator } from '../../validator/validator.js';
 import { InputPromptStep } from '../../wizard/inputPromptStep.js';
 import { SourceCluster, PasswordPolicyHoldersDtoInner } from 'sailpoint-api-client/dist/sources/api.js';
-import type { CreatePrivilegeCriteriaRequest } from 'sailpoint-api-client/dist/privilege_criteria/api.js';
 import { ExportPayloadIncludeTypesEnum as ExportPayloadIncludeTypes } from 'sailpoint-api-client/dist/sp_config/api.js';
 import * as crypto from "node:crypto";
 import { SPConfigImporter } from '../spconfig-import/SPConfigImporter.js';
@@ -51,6 +50,7 @@ export class CloneSourceCommand {
 
         let client: ISCClient | undefined = undefined;
         let targetClient: ISCClient | undefined = undefined;
+        let nameCheckSeq = 0;
 
         const values = await runWizard({
             title: "Clone Source",
@@ -78,7 +78,22 @@ export class CloneSourceCommand {
                     name: "newSourceName",
                     displayName: "new source",
                     options: {
-                        validateInput: sourceNameValidator,
+                        validateInput: async (value: string) => {
+                            const formatError = sourceNameValidator.validate(value);
+                            if (formatError) { return formatError; }
+                            // debounce: skip the API call if the user keeps typing
+                            const current = ++nameCheckSeq;
+                            await new Promise(r => setTimeout(r, 400));
+                            if (current !== nameCheckSeq) { return undefined; }
+                            try {
+                                if (await targetClient!.sourceExistsByName(value)) {
+                                    return `A source named "${value}" already exists in the target tenant`;
+                                }
+                            } catch (error: any) {
+                                return `Could not check name uniqueness: ${error.message}`;
+                            }
+                            return undefined;
+                        },
                         default: node?.label as string | undefined
                     }
                 }),
@@ -118,15 +133,44 @@ export class CloneSourceCommand {
         data.objects[0].object.id = newid
         data.objects[0].object.name = newSourceName
         data.objects[0].object.connectorAttributes.cloudDisplayName = newSourceName
+        // Password policies are remapped by name afterwards (copyPasswordPolicies). Keeping the
+        // reference in the import makes it fail when the target has duplicate policy names.
+        delete data.objects[0].object.passwordPolicies
 
-        const importer = new SPConfigImporter(
-            values["targetTenant"].id,
-            values["targetTenant"].tenantName,
-            values["targetTenant"].name,
-            {},
-            JSON.stringify(data));
-        await importer.importConfig()
+        // Import, and on an unresolved IDENTITY reference (e.g. owner) let the user stop
+        // or pick a replacement identity in the target tenant, then retry.
+        while (true) {
+            const importer = new SPConfigImporter(
+                values["targetTenant"].id,
+                values["targetTenant"].tenantName,
+                values["targetTenant"].name,
+                {},
+                JSON.stringify(data));
+            const outcome = await importer.importConfig({ silentErrors: true });
+            if (outcome.success) { break; }
+
+            const unresolved = this.findUnresolvedReference(outcome.errors);
+            const detail = outcome.errors.join(". ");
+            if (!unresolved) {
+                vscode.window.showErrorMessage(`Could not import config: ${detail}`);
+                return;
+            }
+            const choice = await vscode.window.showErrorMessage(
+                `Could not import config: ${detail}`,
+                { modal: true },
+                "Change value");
+            if (choice !== "Change value") { return; }
+
+            const replacement = await this.pickReplacement(targetClient!, unresolved);
+            if (!replacement) { return; }
+            this.replaceReference(data, unresolved.type, unresolved.id, replacement);
+        }
         const newSource = await targetClient!.getSourceByName(newSourceName)
+        if (!newSource?.id) {
+            vscode.window.showErrorMessage(
+                `Source "${newSourceName}" could not be created in ${values["targetTenant"].name}. Check the import result in the logs.`);
+            return;
+        }
 
         // The cluster is a tenant-specific resource: within the same tenant, the reference can be copied
         // as-is. Across tenants, a cluster with the same name must exist in the target tenant.
@@ -171,6 +215,51 @@ export class CloneSourceCommand {
         await this.offerConnectorFileUpload(oldSource, targetClient!, newSource.id!, newSourceName);
 
         await vscode.commands.executeCommand(commands.REFRESH_FORCED);
+    }
+
+    private findUnresolvedReference(errors: string[]): { type: "IDENTITY", id: string, name?: string } | undefined {
+        for (const error of errors) {
+            let m = /Referenced IDENTITY "([^"]+)" was not found/.exec(error);
+            if (m) { return { type: "IDENTITY", id: m[1] }; }
+            m = /Unable to resolve reference for object \[type: IDENTITY, id: ([^,\]]+), name: ([^\]]*)\]/.exec(error);
+            if (m) { return { type: "IDENTITY", id: m[1], name: m[2] }; }
+        }
+        return undefined;
+    }
+
+    private async pickReplacement(
+        targetClient: ISCClient,
+        unresolved: { type: string, id: string, name?: string }
+    ): Promise<{ id: string, name: string } | undefined> {
+        const query = await vscode.window.showInputBox({
+            title: `Search the identity to replace "${unresolved.name ?? unresolved.id}"`,
+            prompt: "Search query (name, display name, email...)",
+            validateInput: v => v?.trim() ? undefined : "Required"
+        });
+        if (!query) { return undefined; }
+        const identities = await targetClient.searchAllIdentities(query, 100, ["id", "name", "displayName", "email"]);
+        const picked = await vscode.window.showQuickPick(
+            identities.map(x => ({
+                label: x.name,
+                description: x.displayName ? [x.displayName, x.email ? `(${x.email})` : undefined].filter(Boolean).join(' ') : x.email,
+                id: x.id
+            })),
+            { title: "Select the new identity", matchOnDescription: true });
+        return picked ? { id: picked.id, name: picked.label } : undefined;
+    }
+
+    /** Replace every reference {type, id, name} to the old object by the new one. */
+    private replaceReference(node: any, type: string, oldId: string, replacement: { id: string, name: string }): void {
+        if (node === null || typeof node !== "object") { return; }
+        if (Array.isArray(node)) {
+            node.forEach(n => this.replaceReference(n, type, oldId, replacement));
+            return;
+        }
+        if (node.type === type && node.id === oldId) {
+            node.id = replacement.id;
+            if ("name" in node) { node.name = replacement.name; }
+        }
+        Object.values(node).forEach(v => this.replaceReference(v, type, oldId, replacement));
     }
 
     /**
@@ -307,7 +396,14 @@ export class CloneSourceCommand {
         await copyConfig(
             "machine classification config",
             () => client.getMachineClassificationConfig(oldSourceId),
-            (config) => targetClient.updateMachineClassificationConfig(newSourceId, { ...config, created: undefined, modified: undefined })
+            (config) => targetClient.updateMachineClassificationConfig(newSourceId, {
+                ...config,
+                sourceId: undefined,
+                created: undefined,
+                modified: undefined,
+                // criteria must be empty when classificationMethod is SOURCE
+                criteria: config.classificationMethod === "SOURCE" ? undefined : config.criteria
+            })
         );
     }
 
@@ -342,9 +438,17 @@ export class CloneSourceCommand {
         newSourceId: string,
         newSourceName: string
     ): Promise<void> {
+        let criteria: Awaited<ReturnType<ISCClient["getPrivilegeCriteria"]>>;
         try {
-            const criteria = (await client.getPrivilegeCriteria(oldSourceId))
+            criteria = (await client.getPrivilegeCriteria(oldSourceId))
                 .filter(c => c.type === "CUSTOM");
+        } catch (error: any) {
+            // Privilege criteria are not available on every tenant (e.g. 403 Forbidden):
+            // the interceptor strips the HTTP status, so any read failure is skipped silently.
+            console.log(`CloneSourceCommand: privilege criteria not available on source ${oldSourceId}, skipping copy to "${newSourceName}": ${error.message}`);
+            return;
+        }
+        try {
             for (const c of criteria) {
                 await targetClient.createPrivilegeCriteria({
                     sourceId: newSourceId,
@@ -356,6 +460,7 @@ export class CloneSourceCommand {
                 });
             }
         } catch (error: any) {
+            console.error(`CloneSourceCommand: could not copy privilege criteria to "${newSourceName}"`, error);
             vscode.window.showWarningMessage(`Could not copy privilege criteria to "${newSourceName}": ${error.message}`);
         }
     }
