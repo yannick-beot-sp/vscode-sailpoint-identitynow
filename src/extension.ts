@@ -37,7 +37,7 @@ import { ImportConfigTreeViewCommand } from './commands/spconfig-import/ImportCo
 import { viewWorkflowExecutionHistory } from './commands/workflow/viewWorkflowExecutionHistory.js';
 import { UpdateWorkflowStatusCommand } from './commands/workflow/updateWorkflowStatusCommand.js';
 import { URL_PREFIX } from './constants.js';
-import { SECTION_CONF, TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF } from './configurationConstants.js';
+import { SECTION_CONF, TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF, TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF_FORCED } from './configurationConstants.js';
 import { FileHandler } from './files/FileHandler.js';
 import { ISCResourceProvider } from './files/ISCResourceProvider.js';
 import { LoadMoreNode } from './models/ISCTreeItem.js';
@@ -211,12 +211,21 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 			await iscTreeDataProvider.revealNode(uri ?? vscode.window.activeTextEditor?.document.uri);
 		}),
+		vscode.commands.registerCommand(commands.EDITOR_TITLE_CONTEXT_REVEAL_TREE_ITEM, (uri: vscode.Uri) => { iscTreeDataProvider.revealNode(uri) }, iscTreeDataProvider),
+		vscode.commands.registerCommand(commands.EDITOR_TITLE_CONTEXT_REVEAL_TREE_ITEM_FORCED, (uri: vscode.Uri) => {
+			iscTreeDataProvider.revealNode(uri, { "forceReveal": true });
+		}),
+		vscode.commands.registerCommand(commands.EDITOR_TITLE_CONTEXT_REVEAL_SWITCH_TREE_ITEM, (uri: vscode.Uri) => { iscTreeDataProvider.revealNode(uri, { switch: true}) }),
+		vscode.commands.registerCommand(commands.EDITOR_TITLE_CONTEXT_REVEAL_SWITCH_TREE_ITEM_FORCED, (uri: vscode.Uri) => { iscTreeDataProvider.revealNode(uri, { forceReveal: true, switch: true}) }),
 		vscode.window.onDidChangeActiveTextEditor((editor) => {
 			const revealOnEditorChange = vscode.workspace
 				.getConfiguration(SECTION_CONF)
 				.get<boolean>(TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF, true);
-			if (revealOnEditorChange && iscTreeView.visible) {
-				iscTreeDataProvider.revealNode(editor?.document.uri);
+			const revealOnEditorChangeForced = vscode.workspace
+				.getConfiguration(SECTION_CONF)
+				.get<boolean>(TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF_FORCED, false);
+			if (revealOnEditorChange && (iscTreeView.visible || revealOnEditorChangeForced)) {
+				iscTreeDataProvider.revealNode(editor?.document.uri, { "forceReveal": revealOnEditorChangeForced });
 			}
 		}),
 		iscTreeView.onDidChangeVisibility((event) => {

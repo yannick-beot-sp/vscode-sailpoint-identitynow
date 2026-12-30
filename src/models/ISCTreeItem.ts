@@ -1410,7 +1410,7 @@ export abstract class PageableFolderTreeItem<T> extends FolderTreeItem implement
 				viewId: commands.TREE_VIEW
 			}
 		}, async () => {
-			const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+			const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 			if (this.children.length > 0) {
 				// remove "Load More" or Message node 
 				this.children.pop();
@@ -1490,7 +1490,7 @@ export class AccessProfilesTreeItem extends PageableFolderTreeItem<Document> {
 	}
 
 	protected async loadNext(): Promise<AxiosResponse<Document[]>> {
-		const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+		const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 		if (this.filterType === FilterType.api) {
 			return await this.client.getAccessProfiles({
 				filters: this.filters,
@@ -1563,7 +1563,7 @@ export class RolesTreeItem extends PageableFolderTreeItem<Document> {
 	}
 
 	protected async loadNext(): Promise<AxiosResponse<Document[]>> {
-		const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+		const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 		if (this.filterType === FilterType.api) {
 			return await this.client.getRoles({
 				filters: this.filters,
@@ -1621,7 +1621,7 @@ export class RoleTreeItem extends PageableFolderTreeItem<Dimension> {
 	}
 
 	protected async loadNext(): Promise<AxiosResponse<Dimension[]>> {
-		const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+		const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 		return await this.client.getPaginatedDimensions({
 			roleId: this.id!,
 			limit,
@@ -1924,7 +1924,7 @@ export class SegmentContentTreeItem extends PageableFolderTreeItem<any> {
 		const query = {
 			forSegmentIds: this.segmentId,
 			includeUnsegmented: false,
-			limit: getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf(),
+			limit: getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf(),
 			offset: this.currentOffset,
 			count: (this._total === 0)
 		};
@@ -2248,7 +2248,7 @@ export class IdentitiesTreeItem extends PageableFolderTreeItem<Document> {
 		this.id = `${tenantId}/identities`;
 	}
 	protected async loadNext(): Promise<AxiosResponse<Document[]>> {
-		const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+		const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 		if (!isEmpty(this.filters)) {
 			this.noEntries = "No identities found";
 			if (this.filterType === FilterType.api) {
@@ -2399,7 +2399,7 @@ export class MachineIdentitiesTreeItem extends PageableFolderTreeItem<MachineIde
 	}
 
 	protected async loadNext(): Promise<AxiosResponse<MachineIdentityResponse[]>> {
-		const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+		const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 		return await this.client.listMachineIdentities({
 			filters: this.filters || undefined,
 			limit,
@@ -2466,13 +2466,13 @@ export class ApplicationsTreeItem extends PageableFolderTreeItem<any> {
 	}
 
 	protected async loadNext(): Promise<AxiosResponse<Document[]>> {
-		const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+		const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 		const nameFilter = isNotEmpty(this.filters) ? `name co "${escapeFilter(this.filters)}"` : undefined
 		const sourceFilter = isNotEmpty(this.sourceId) ? `accountSource.id eq "${this.sourceId}"` : undefined
 
 		const filters = [nameFilter, sourceFilter]
 			.filter(Boolean) // this line will remove any "undefined"
-			.join(" and ")
+			.join(" and ");
 
 		return await this.client.getPaginatedApplications(
 			filters,
@@ -2528,7 +2528,7 @@ export class ApplicationTreeItem extends ISCResourceTreeItem implements Pageable
 	}
 
 	protected async loadNext(): Promise<AxiosResponse<any[]>> {
-		const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+		const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 		return await this.client.getPaginatedApplicationAccessProfiles(
 			this.id!,
 			limit,
@@ -2542,7 +2542,7 @@ export class ApplicationTreeItem extends ISCResourceTreeItem implements Pageable
 				viewId: commands.TREE_VIEW
 			}
 		}, async () => {
-			const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+			const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 			if (this.children.length > 0) {
 				// remove "Load More" or Message node 
 				this.children.pop();
@@ -2646,7 +2646,7 @@ export class CampaignsTreeItem extends PageableFolderTreeItem<any> {
 	}
 
 	protected async loadNext(): Promise<AxiosResponse<Document[]>> {
-		const limit = getConfigNumber(configuration.TREEVIEW_PAGINATION).valueOf();
+		const limit = getConfigNumber(configuration.TREE_VIEW_PAGINATION).valueOf();
 
 		let filters = `status in ("${this.status.join('","')}")`
 		if (this.filters) {

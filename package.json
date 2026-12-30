@@ -899,6 +899,18 @@
       {
         "command": "vscode-sailpoint-identitynow.reveal",
         "title": "ISC: Reveal Object"
+      },
+      {
+        "command": "vscode-sailpoint-identitynow.revealForced",
+        "title": "ISC: Reveal Object (Forced)"
+      },
+      {
+        "command": "vscode-sailpoint-identitynow.revealSwitch",
+        "title": "ISC: Reveal Object and Switch Editor"
+      },
+      {
+        "command": "vscode-sailpoint-identitynow.revealSwitchForced",
+        "title": "ISC: Reveal Object and Switch Editor (Forced)"
       }
     ],
     "menus": {
@@ -1505,6 +1517,18 @@
         },
         {
           "command": "vscode-sailpoint-identitynow.reveal",
+          "when": "false"
+        },
+        {
+          "command": "vscode-sailpoint-identitynow.revealForced",
+          "when": "false"
+        },
+        {
+          "command": "vscode-sailpoint-identitynow.revealSwitch",
+          "when": "false"
+        },
+        {
+          "command": "vscode-sailpoint-identitynow.revealSwitchForced",
           "when": "false"
         }
       ],
@@ -2245,7 +2269,22 @@
         {
           "command": "vscode-sailpoint-identitynow.reveal",
           "when": "resourceScheme == idn",
-          "group": "2_files@200"
+          "group": "2_files@201"
+        },
+        {
+          "command": "vscode-sailpoint-identitynow.revealForced",
+          "when": "resourceScheme == idn && !view.vscode-sailpoint-identitynow.view.visible",
+          "group": "2_files@202"
+        },
+        {
+          "command": "vscode-sailpoint-identitynow.revealSwitch",
+          "when": "resourceScheme == idn",
+          "group": "2_files@203"
+        },
+        {
+          "command": "vscode-sailpoint-identitynow.revealSwitchForced",
+          "when": "resourceScheme == idn && !view.vscode-sailpoint-identitynow.view.visible",
+          "group": "2_files@204"
         }
       ],
       "editor/context": [
@@ -2469,7 +2508,14 @@
         "vscode-sailpoint-identitynow.treeView.revealOnEditorChange": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically reveal the corresponding object in the ISC tree view each time the active editor changes."
+          "description": "Automatically reveal the corresponding object in the ISC tree view each time the active editor changes, only works when the view is visible.",
+          "markdownDescription": "Automatically reveal the corresponding object in the ISC tree view each time the active editor changes, only works when the view is visible. See also `#vscode-sailpoint-identitynow.treeView.revealOnEditorChangeForced#`."
+        },
+        "vscode-sailpoint-identitynow.treeView.revealOnEditorChangeForced": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically reveal the corresponding object in the ISC tree view each time the active editor changes, even if the view is not visible.",
+          "markdownDescription": "Same as `#vscode-sailpoint-identitynow.treeView.revealOnEditorChange#`, additionally switches to the view if currently not visible."
         },
         "vscode-sailpoint-identitynow.report.campaigns.filename": {
           "type": "string",
@@ -2542,6 +2588,7 @@
     "@frontmcp/testing": "^1.9.0",
     "@types/glob": "^9.0.0",
     "@types/jest": "^30.0.0",
+    "@types/lodash": "^4.17.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "^18.19.64",
     "@types/tmp": "^0.2.5",

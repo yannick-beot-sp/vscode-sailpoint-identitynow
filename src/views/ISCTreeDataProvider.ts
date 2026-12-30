@@ -4,6 +4,7 @@ import { TenantService } from '../services/TenantService.js';
 import { convertToBaseTreeItem, getCachedTenantTreeItem, getOrCreateFolderTreeItem, resolveIdentitiesTreeItem } from './utils.js';
 import * as commands from '../commands/constants.js';
 import { delay } from '../utils.js';
+import _ from 'lodash';
 
 
 const DROP_MIME_TYPE = 'application/vnd.code.tree.vscode-sailpoint-identitynow.view';
@@ -22,6 +23,8 @@ export class ISCTreeDataProvider implements TreeDataProvider<BaseTreeItem>, Tree
      */
     private readonly childParents = new WeakMap<BaseTreeItem, BaseTreeItem>();
     private readonly itemsMap = new Map<string, BaseTreeItem>;
+    private wasForcedReveal = false;
+    private wasSwitched = false;
 
     constructor(private readonly context: ExtensionContext,
         private readonly tenantService: TenantService) {
@@ -110,15 +113,48 @@ export class ISCTreeDataProvider implements TreeDataProvider<BaseTreeItem>, Tree
         }
     }
 
-    async revealNode(uri: Uri | undefined): Promise<void> {
-        if (!(this.treeView && uri)) {
+    async revealNode(uri: Uri | undefined, options?: { forceReveal?: boolean, switch?: boolean }): Promise<void> {
+        if (!(this.treeView && uri && uri.scheme === "idn" && !this.wasForcedReveal && !this.wasSwitched)) {
+            if (this.wasForcedReveal) {
+                this.wasForcedReveal = false;
+            }
+            if (this.wasSwitched) {
+                this.wasSwitched = false;
+            }
             return;
         }
 
         const node = this.itemsMap.get(uri.toString());
         if (node) {
-            await vscodeCommands.executeCommand(commands.OPEN_RESOURCE, node);
-            await this.treeView.reveal(node, { expand: false, select: true, focus: false });
+            if (options?.forceReveal) {
+                try {
+                    await vscodeCommands.executeCommand(`${commands.TREE_VIEW}.focus`);
+                    this.wasForcedReveal = true;
+                }
+                finally {
+                    _.debounce(() => {
+                        if (this.wasForcedReveal) {
+                            this.wasForcedReveal = false;
+                        }
+                    }, 500)();
+                }
+            }
+            if (options?.switch){
+                try {
+                    await vscodeCommands.executeCommand(commands.OPEN_RESOURCE, node);
+                    this.wasSwitched = true;
+                }
+                finally {
+                    _.debounce(() => {
+                        if (this.wasSwitched) {
+                            this.wasSwitched = false;
+                        }
+                    }, 500)();
+                }
+            }
+            if (this.treeView?.visible || options?.forceReveal) {
+                await this.treeView.reveal(node, { expand: false, select: true, focus: false });
+            }
         }
     }
 

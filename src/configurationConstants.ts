@@ -13,7 +13,9 @@ export const SPCONFIG_SINGLE_FILE_CONF = "sP-Config.singleFile.filename";
 export const SPCONFIG_MULTIPLE_FILES_FOLDER_CONF = "sP-Config.multipleFiles.folder";
 export const SPCONFIG_MULTIPLE_FILES_FILENAME_CONF = "sP-Config.multipleFiles.filename";
 
-export const TREEVIEW_PAGINATION = "treeView.pagination";
+export const TREE_VIEW_PAGINATION = "treeView.pagination";
+export const TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF = "treeView.revealOnEditorChange";
+export const TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF_FORCED = "treeView.revealOnEditorChangeForced";
 
 
 export const FORMS_EXPORT_FILENAME_CONF = "export.forms.filename";
@@ -31,5 +33,3 @@ export const MCP_PORT_CONF = "mCP.port";
 
 export const NOTIFICATION_TEMPLATE_FORMAT_BODY_ON_OPEN_CONF = "notificationTemplates.formatBodyOnOpen";
 export const NOTIFICATION_TEMPLATE_PREVIEW_BODY_ON_OPEN_CONF = "notificationTemplates.previewBodyOnOpen";
-
-export const TREE_VIEW_REVEAL_ON_EDITOR_CHANGE_CONF = "treeView.revealOnEditorChange";
